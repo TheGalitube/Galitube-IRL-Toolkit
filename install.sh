@@ -84,7 +84,8 @@ main() {
   ip="$(hostname -I 2>/dev/null | cut -d' ' -f1)" || true
   echo
   echo "galirl $(galirl version) is running."
-  echo "  Dashboard:  http://${ip:-<this machine>}:8088 (unless you changed it)"
+  port="$(sed -n 's/^http *= *".*:\([0-9]*\)".*/\1/p' "$CONF")"
+  echo "  Dashboard:  http://${ip:-<this machine>}:${port:-18088}"
   echo "  Settings:   in the dashboard, or $CONF"
   echo "  Log:        journalctl -u galirl -f"
 }

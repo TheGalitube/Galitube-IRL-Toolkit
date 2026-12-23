@@ -33,7 +33,7 @@ const text = `# Galitube IRL Toolkit
 
 [server]
 # Dashboard. Without HTTPS it only answers devices in your home network or
-# Tailscale. "127.0.0.1:8088" limits it to "tailscale serve" or a proxy.
+# Tailscale. "127.0.0.1:18088" limits it to "tailscale serve" or a proxy.
 http = {{q .Server.HTTP}}
 # Your own domain adds automatic HTTPS (Let's Encrypt) on the https port.
 # By setting it you accept the Let's Encrypt terms of service.
@@ -44,7 +44,7 @@ public_url = {{q .Server.PublicURL}}
 # The address for your phone and OBS (IP or domain), only used on the setup page.
 media_host = {{q .Server.MediaHost}}
 # Ingest. Empty = off (srtla and rtmp only).
-# To offer a port only inside Tailscale: "100.x.y.z:5001"
+# To offer a port only inside Tailscale: "100.x.y.z:15001"
 srtla = {{q .Server.SRTLA}}   # UDP, bonded connections (Moblin, IRL Pro)
 srt   = {{q .Server.SRT}}   # UDP, single connection, and where OBS picks up the video
 rtmp  = {{q .Server.RTMP}}   # TCP, GoPro/DJI and the finished stream from OBS

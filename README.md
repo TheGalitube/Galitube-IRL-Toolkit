@@ -24,7 +24,7 @@ Pick one. Both run on every Raspberry Pi and on normal servers.
 ### Docker
 
 ```bash
-docker run -d --name galirl --restart unless-stopped -p 5000:5000/udp -p 5001:5001/udp -p 1935:1935 -p 8088:8088 -v galirl:/data ghcr.io/thegalitube/galirl
+docker run -d --name galirl --restart unless-stopped -p 15000:15000/udp -p 15001:15001/udp -p 11935:11935 -p 18088:18088 -v galirl:/data ghcr.io/thegalitube/galirl
 ```
 
 The first start creates your keys and a dashboard password. Show it:
@@ -47,7 +47,7 @@ again to update. To remove it, run it with `| sudo sh -s uninstall`.
 
 ### Then
 
-Open `http://<server address>:8088` on your phone or PC.
+Open `http://<server address>:18088` on your phone or PC.
 
 Without HTTPS the dashboard only answers devices in your home network or in
 Tailscale. Use one of the options below to reach it from anywhere.
@@ -92,14 +92,18 @@ To update the Docker version, run `docker pull ghcr.io/thegalitube/galirl`, then
 `docker rm -f galirl`, then the `docker run` command again. Your settings are kept
 in the `galirl` volume.
 
+Installed v0.1.0? Your configuration keeps the old ports 5000, 5001, 1935 and 8088.
+With Docker, either keep them in the `-p` options or change them to the new ones in
+`galirl.toml` first.
+
 ## 3. Make it reachable
 
 | Who | Protocol | Port | How |
 |---|---|---|---|
-| Phone, bonded | SRTLA | UDP 5000 | port forwarding in your router |
-| Phone, one link | SRT | UDP 5001 | Tailscale or port forwarding |
-| GoPro, DJI | RTMP | TCP 1935 | Tailscale or port forwarding |
-| OBS | SRT and RTMP | UDP 5001, TCP 1935 | home network or Tailscale |
+| Phone, bonded | SRTLA | UDP 15000 | port forwarding in your router |
+| Phone, one link | SRT | UDP 15001 | Tailscale or port forwarding |
+| GoPro, DJI | RTMP | TCP 11935 | Tailscale or port forwarding |
+| OBS | SRT and RTMP | UDP 15001, TCP 11935 | home network or Tailscale |
 | Dashboard, bridge | HTTPS | | home network, `tailscale serve` or your own domain |
 
 **Bonding very likely does not work over Tailscale** (not tested yet). SRTLA uses
@@ -115,7 +119,7 @@ Turn on HTTPS certificates in the Tailscale admin console once, then run this on
 the server:
 
 ```bash
-sudo tailscale serve --bg 8088
+sudo tailscale serve --bg 18088
 ```
 
 Enter the address it shows as **Dashboard address** in the settings.
@@ -129,7 +133,7 @@ By setting a domain you accept their terms of service.
 ### No public port (CGNAT, DS-Lite)
 
 If your provider does not let connections in, use a small VPS. Either run galirl
-there, or let the VPS forward only UDP 5000 to your Pi over Tailscale. For the
+there, or let the VPS forward only UDP 15000 to your Pi over Tailscale. For the
 second option, run this on the VPS, where `100.x.y.z` is the Pi's Tailscale address:
 
 ```bash
@@ -137,11 +141,11 @@ sudo sysctl -w net.ipv4.ip_forward=1
 ```
 
 ```bash
-sudo iptables -t nat -A PREROUTING -p udp --dport 5000 -j DNAT --to-destination 100.x.y.z:5000
+sudo iptables -t nat -A PREROUTING -p udp --dport 15000 -j DNAT --to-destination 100.x.y.z:15000
 ```
 
 ```bash
-sudo iptables -t nat -A POSTROUTING -p udp -d 100.x.y.z --dport 5000 -j MASQUERADE
+sudo iptables -t nat -A POSTROUTING -p udp -d 100.x.y.z --dport 15000 -j MASQUERADE
 ```
 
 These rules last until the VPS restarts.

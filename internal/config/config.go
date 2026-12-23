@@ -106,7 +106,7 @@ type History struct {
 func Default() Config {
 	return Config{
 		Server: Server{
-			HTTP: ":8088", HTTPS: ":443", SRTLA: ":5000", SRT: ":5001", RTMP: ":1935",
+			HTTP: ":18088", HTTPS: ":443", SRTLA: ":15000", SRT: ":15001", RTMP: ":11935",
 			Latency: Duration{2 * time.Second}, DataDir: "data",
 		},
 		Switcher: Switcher{
@@ -189,7 +189,7 @@ func (c Config) Validate() error {
 			continue // turned off
 		}
 		if _, _, err := net.SplitHostPort(addr); err != nil {
-			bad("%s: %q is not an address like \":5000\"", name, addr)
+			bad("%s: %q is not an address like \":15000\"", name, addr)
 		}
 	}
 	if d := c.Server.Latency.Duration; d < 100*time.Millisecond || d > 10*time.Second {

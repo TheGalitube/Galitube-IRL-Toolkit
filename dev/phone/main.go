@@ -13,7 +13,7 @@ import (
 )
 
 func main() {
-	server := flag.String("server", "127.0.0.1:5000", "galirl's SRTLA port on this machine")
+	server := flag.String("server", "127.0.0.1:15000", "galirl's SRTLA port on this machine")
 	listen := flag.String("listen", "127.0.0.1:6000", "ffmpeg sends SRT here")
 	loss := flag.Float64("loss", 0, "packet loss in percent on link 1")
 	fail := flag.Duration("fail", 0, "link 2 fails after this time (0 = never)")

@@ -1,7 +1,7 @@
 // demo runs galirl on this machine only, with a simulated phone that bonds
 // two links and runs into trouble regularly.
 //
-//	go run ./dev/demo      then http://localhost:8088, password: demo-password
+//	go run ./dev/demo      then http://localhost:28088, password: demo-password
 package main
 
 import (
@@ -24,7 +24,7 @@ import (
 	"github.com/TheGalitube/Galitube-IRL-Toolkit/internal/srtla/srtlatest"
 )
 
-const srtlaAddr = "127.0.0.1:15000"
+const srtlaAddr = "127.0.0.1:25000"
 
 //go:embed obs.js
 var obsJS []byte
@@ -47,8 +47,8 @@ func main() {
 	must(config.WriteNew(path, string(hash)))
 	c, err := config.Read(path)
 	must(err)
-	c.Server.HTTP = "127.0.0.1:8088"
-	c.Server.SRTLA, c.Server.SRT, c.Server.RTMP = srtlaAddr, "127.0.0.1:15001", "127.0.0.1:15935"
+	c.Server.HTTP = "127.0.0.1:28088"
+	c.Server.SRTLA, c.Server.SRT, c.Server.RTMP = srtlaAddr, "127.0.0.1:25001", "127.0.0.1:21935"
 	// Fixed keys, so the bridge page can be opened by hand.
 	c.Auth.BridgeToken, c.Auth.BotToken = "demo-bridge-token-0000", "demo-bot-token-000000"
 	must(config.Save(path, c))
@@ -63,8 +63,8 @@ func main() {
 		_, _ = w.Write([]byte(`<!doctype html><meta charset="utf-8"><p id="msg" hidden></p>` +
 			`<script src="/demo-obs.js"></script><script src="/static/bridge.js"></script>`))
 	})
-	log.Print("Demo: http://localhost:8088  password: demo-password")
-	log.Print("Fake OBS: http://localhost:8088/demo-obs#demo-bridge-token-0000")
+	log.Print("Demo: http://localhost:28088  password: demo-password")
+	log.Print("Fake OBS: http://localhost:28088/demo-obs#demo-bridge-token-0000")
 	go phone(path)
 	must(srv.Run(ctx, mux))
 }

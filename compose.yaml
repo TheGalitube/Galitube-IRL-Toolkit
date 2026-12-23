@@ -4,10 +4,10 @@ services:
     container_name: galirl
     restart: unless-stopped
     ports:
-      - "5000:5000/udp" # SRTLA, bonded phone
-      - "5001:5001/udp" # SRT, single connection and OBS
-      - "1935:1935"     # RTMP
-      - "8088:8088"     # dashboard
+      - "15000:15000/udp" # SRTLA, bonded phone
+      - "15001:15001/udp" # SRT, single connection and OBS
+      - "11935:11935"     # RTMP
+      - "18088:18088"     # dashboard
     volumes:
       - galirl:/data
 volumes:

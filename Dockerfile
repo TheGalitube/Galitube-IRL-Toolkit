@@ -20,6 +20,6 @@ COPY LICENSE LICENSES.md LICENSES/AGPL-3.0.txt /licenses/
 ENV GALIRL_CONFIG=/data/galirl.toml
 USER 65532:65532
 VOLUME /data
-EXPOSE 5000/udp 5001/udp 1935/tcp 8088/tcp
+EXPOSE 15000/udp 15001/udp 11935/tcp 18088/tcp
 ENTRYPOINT ["galirl"]
 CMD ["run", "-init"]
