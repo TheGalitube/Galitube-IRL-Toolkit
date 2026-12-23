@@ -1,0 +1,3 @@
+body { margin: 0; background: transparent; }
+p { margin: 0; padding: 1rem; font: 700 1.5rem/1.3 system-ui, sans-serif; background: #d11f3a; color: #fff; }
+[hidden] { display: none; }

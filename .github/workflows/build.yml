@@ -1,0 +1,57 @@
+name: Test and build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race -timeout 3m ./...
+      - run: sh -n install.sh
+  packages:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - run: ./deploy/build.sh "$VERSION"
+        env: { VERSION: "${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'dev' }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: galirl, path: dist/ }
+      - if: startsWith(github.ref, 'refs/tags/')
+        run: gh release create "$GITHUB_REF_NAME" dist/* --generate-notes
+        env: { GH_TOKEN: "${{ github.token }}" }
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ github.token }}" }
+      # Every run checks that the image builds, only version tags publish it.
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64,linux/arm/v7,linux/arm/v6
+          push: ${{ startsWith(github.ref, 'refs/tags/') }}
+          build-args: VERSION=${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'dev' }}
+          tags: |
+            ghcr.io/thegalitube/galirl:latest
+            ghcr.io/thegalitube/galirl:${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'dev' }}

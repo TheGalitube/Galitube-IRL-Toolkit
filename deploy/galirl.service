@@ -1,0 +1,30 @@
+[Unit]
+Description=Galitube IRL Toolkit
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=galirl
+Group=galirl
+ExecStart=/usr/local/bin/galirl run -config /etc/galirl/galirl.toml
+Restart=always
+RestartSec=3
+StateDirectory=galirl
+# The dashboard saves settings here.
+ReadWritePaths=/etc/galirl
+UMask=0077
+# Allows port 443 for automatic HTTPS, no other privileges.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

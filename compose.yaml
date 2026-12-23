@@ -1,0 +1,15 @@
+services:
+  galirl:
+    image: ghcr.io/thegalitube/galirl
+    container_name: galirl
+    restart: unless-stopped
+    ports:
+      - "5000:5000/udp" # SRTLA, bonded phone
+      - "5001:5001/udp" # SRT, single connection and OBS
+      - "1935:1935"     # RTMP
+      - "8088:8088"     # dashboard
+    volumes:
+      - galirl:/data
+volumes:
+  galirl:
+    name: galirl
