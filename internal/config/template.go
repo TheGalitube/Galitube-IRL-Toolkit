@@ -35,6 +35,9 @@ const text = `# Galitube IRL Toolkit
 # Dashboard. Without HTTPS it only answers devices in your home network or
 # Tailscale. "127.0.0.1:18088" limits it to "tailscale serve" or a proxy.
 http = {{q .Server.HTTP}}
+# true = also answer devices on the internet without HTTPS. Your password and
+# keys are then sent unencrypted. Better use Tailscale or a domain.
+public_http = {{.Server.PublicHTTP}}
 # Your own domain adds automatic HTTPS (Let's Encrypt) on the https port.
 # By setting it you accept the Let's Encrypt terms of service.
 domain = {{q .Server.Domain}}

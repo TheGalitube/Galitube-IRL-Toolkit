@@ -37,16 +37,17 @@ type Config struct {
 }
 
 type Server struct {
-	HTTP      string   `toml:"http"`
-	Domain    string   `toml:"domain"`
-	HTTPS     string   `toml:"https"`
-	PublicURL string   `toml:"public_url"`
-	MediaHost string   `toml:"media_host"`
-	SRTLA     string   `toml:"srtla"`
-	SRT       string   `toml:"srt"`
-	RTMP      string   `toml:"rtmp"`
-	Latency   Duration `toml:"latency"`
-	DataDir   string   `toml:"data_dir"`
+	HTTP       string   `toml:"http"`
+	PublicHTTP bool     `toml:"public_http"`
+	Domain     string   `toml:"domain"`
+	HTTPS      string   `toml:"https"`
+	PublicURL  string   `toml:"public_url"`
+	MediaHost  string   `toml:"media_host"`
+	SRTLA      string   `toml:"srtla"`
+	SRT        string   `toml:"srt"`
+	RTMP       string   `toml:"rtmp"`
+	Latency    Duration `toml:"latency"`
+	DataDir    string   `toml:"data_dir"`
 }
 
 type Auth struct {

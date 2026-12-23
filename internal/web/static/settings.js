@@ -86,6 +86,7 @@ function draw() {
         field(s, "media_host", "Address for phone and OBS", { hint: "The public IP or domain your phone can reach", placeholder: "irl.example.com" }),
         field(s, "public_url", "Dashboard address", { hint: "For example the one from Tailscale", placeholder: "https://pi.your-net.ts.net" }),
         field(s, "domain", "Own domain with HTTPS", { hint: "Needs TCP port 443. By entering a domain you accept the terms of Let's Encrypt.", placeholder: "irl.example.com" }),
+        check(s, "public_http", "Allow access from the internet without HTTPS", "Your password and keys are then sent unencrypted. Tailscale or an own domain is safer."),
         pair(field(s, "latency", "Buffer (seconds)", { type: "number", min: 0.1, hint: "More is smoother but adds delay" }),
           field(s, "keep_days", "Keep stream history (days)", { type: "number", min: 1, step: 1 }))),
     ),

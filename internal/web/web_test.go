@@ -191,7 +191,8 @@ func TestLoginLock(t *testing.T) {
 }
 
 func TestPlainHTTPStaysLocal(t *testing.T) {
-	h := private(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	h0 := http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})
+	h := private(false, h0)
 	for from, want := range map[string]int{
 		"127.0.0.1:1": 200, "192.168.1.5:1": 200, "[::ffff:10.0.0.2]:1": 200, "100.100.1.2:1": 200,
 		"[fe80::1%en0]:1": 200, "[fd7a:115c:a1e0::1]:1": 200,
@@ -208,6 +209,11 @@ func TestPlainHTTPStaysLocal(t *testing.T) {
 		w = httptest.NewRecorder()
 		if h.ServeHTTP(w, r); w.Code != 200 {
 			t.Errorf("%s with TLS: %d", from, w.Code)
+		}
+		r.TLS = nil
+		w = httptest.NewRecorder()
+		if private(true, h0).ServeHTTP(w, r); w.Code != 200 {
+			t.Errorf("%s with public_http: %d", from, w.Code)
 		}
 	}
 }
@@ -237,12 +243,12 @@ func TestSettings(t *testing.T) {
 	s.StreamerBot.Password = secret("SECRET")
 	s.Cameras[0].Name, s.Switcher.Camera = "Main phone", "Main phone"
 	s.Cameras = append(s.Cameras, CameraSettings{Name: "GoPro"})
-	s.MediaHost = "irl.example.com"
+	s.MediaHost, s.PublicHTTP = "irl.example.com", true
 	if code, b := save(s); code != 200 {
 		t.Fatal(code, b)
 	}
 	n := a.Conf
-	if n.Output.Targets[0].Key != "live_SECRET" || len(n.Output.Targets) != 2 || n.Server.MediaHost != "irl.example.com" ||
+	if n.Output.Targets[0].Key != "live_SECRET" || len(n.Output.Targets) != 2 || n.Server.MediaHost != "irl.example.com" || !n.Server.PublicHTTP || before.Server.PublicHTTP ||
 		n.Cameras[0].PublishKey != before.Cameras[0].PublishKey || len(n.Cameras) != 2 || n.Cameras[1].ReadKey == "" {
 		t.Fatalf("%+v", n)
 	}

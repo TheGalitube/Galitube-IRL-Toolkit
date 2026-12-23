@@ -106,6 +106,16 @@ func initialize(path string) error {
 	if err := config.WriteNew(path, h); err != nil {
 		return err
 	}
+	if v := os.Getenv("GALIRL_PUBLIC_HTTP"); v == "1" || v == "true" {
+		c, err := config.Read(path)
+		if err != nil {
+			return err
+		}
+		c.Server.PublicHTTP = true
+		if err := config.Save(path, c); err != nil {
+			return err
+		}
+	}
 	fmt.Println("Created", path)
 	return nil
 }

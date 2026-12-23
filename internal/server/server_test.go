@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/cookiejar"
+	"net/http/httptest"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -89,6 +90,29 @@ func TestSaveRestarts(t *testing.T) {
 		c.Server.MediaHost = name
 		until("restart", func() bool { code, b := do("/api/settings", ""); return code == 200 && strings.Contains(b, name) })
 	}
+	// Access from the internet without HTTPS can be allowed and taken back.
+	public := func() int {
+		r := httptest.NewRequest("GET", "/", nil)
+		r.RemoteAddr = "8.8.8.8:1234"
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, r)
+		return w.Code
+	}
+	if code := public(); code != 403 {
+		t.Fatal("open to the internet by default", code)
+	}
+	for _, x := range []struct {
+		from, to string
+		want     int
+	}{{"false", "true", 200}, {"true", "false", 403}} {
+		_, set := do("/api/settings", "")
+		changed := strings.Replace(set, `"public_http":`+x.from, `"public_http":`+x.to, 1)
+		if code, b := do("/api/settings", changed); code != 200 || changed == set {
+			t.Fatal(code, b)
+		}
+		until("public_http "+x.to, func() bool { return public() == x.want })
+	}
+
 	// The old event stream ended, so the browser reconnects.
 	if _, err := io.Copy(io.Discard, events.Body); err != nil {
 		t.Fatal(err)

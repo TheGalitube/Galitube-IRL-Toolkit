@@ -15,11 +15,12 @@ import (
 // Settings is what the dashboard can change. Secrets go in only: the server
 // reports whether one is set but never returns it. nil keeps it, "" removes it.
 type Settings struct {
-	PublicURL string  `json:"public_url"`
-	MediaHost string  `json:"media_host"`
-	Domain    string  `json:"domain"`
-	Latency   float64 `json:"latency"` // seconds
-	KeepDays  int     `json:"keep_days"`
+	PublicURL  string  `json:"public_url"`
+	MediaHost  string  `json:"media_host"`
+	Domain     string  `json:"domain"`
+	PublicHTTP bool    `json:"public_http"`
+	Latency    float64 `json:"latency"` // seconds
+	KeepDays   int     `json:"keep_days"`
 
 	Cameras  []CameraSettings `json:"cameras"`
 	Switcher SwitcherSettings `json:"switcher"`
@@ -70,7 +71,7 @@ func (w *Web) settings(rw http.ResponseWriter, _ *http.Request) {
 	c := w.app.Conf
 	sw := c.Switcher
 	s := Settings{
-		PublicURL: c.Server.PublicURL, MediaHost: c.Server.MediaHost, Domain: c.Server.Domain,
+		PublicURL: c.Server.PublicURL, MediaHost: c.Server.MediaHost, Domain: c.Server.Domain, PublicHTTP: c.Server.PublicHTTP,
 		Latency: c.Server.Latency.Seconds(), KeepDays: c.History.KeepDays,
 		Cameras: []CameraSettings{}, Targets: []TargetSettings{},
 		Switcher: SwitcherSettings{
@@ -109,6 +110,7 @@ func (s Settings) apply(c *config.Config) error {
 	c.Server.PublicURL = strings.TrimSpace(s.PublicURL)
 	c.Server.MediaHost = strings.TrimSpace(s.MediaHost)
 	c.Server.Domain = strings.TrimSpace(s.Domain)
+	c.Server.PublicHTTP = s.PublicHTTP
 	c.Server.Latency = seconds(s.Latency)
 	c.History.KeepDays = s.KeepDays
 

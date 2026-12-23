@@ -79,6 +79,7 @@ func TestSaveKeepsEverything(t *testing.T) {
 		t.Fatal(err)
 	}
 	c.Server.MediaHost, c.Server.Latency.Duration = "irl.example.com", 2500*time.Millisecond
+	c.Server.PublicHTTP = true
 	c.Cameras[0].Name, c.Switcher.Camera = `Cam "ä" \ <1>`, `Cam "ä" \ <1>`
 	c.Cameras = append(c.Cameras, NewCamera("Second"))
 	c.Output.Targets = append(c.Output.Targets[1:], Target{"Own", "rtmp://x/y", "a'b\"c?d=e", true})

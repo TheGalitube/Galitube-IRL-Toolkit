@@ -58,7 +58,8 @@ Phone browser ◄───►│ ingest · switcher        │──► Discord
   app restarts inside the process, on the same ports. Logins survive this. Saved
   secrets such as stream keys are never sent back to the browser.
 - **Plain HTTP is local only.** Without HTTPS the dashboard answers only loopback,
-  private networks, Tailscale and the server's own IPv6 subnet.
+  private networks, Tailscale and the server's own IPv6 subnet. `public_http` turns
+  this off for people who accept the risk.
 
 ## Not included
 

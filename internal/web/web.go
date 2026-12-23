@@ -127,16 +127,21 @@ func (w *Web) Handler() http.Handler {
 	m.HandleFunc("GET /api/bot/stop", bot(func(r *http.Request) (string, error) {
 		return "Stream is stopping.", w.app.Bridge.StopStream(r.Context())
 	}))
-	return private(guard(m))
+	return private(w.app.Conf.Server.PublicHTTP, guard(m))
 }
 
 // private keeps passwords and keys from crossing the internet unencrypted:
-// plain HTTP is only served to the local machine, home networks and Tailscale.
-func private(next http.Handler) http.Handler {
+// plain HTTP is only served to the local machine, home networks and Tailscale,
+// unless the user allows everyone.
+func private(everyone bool, next http.Handler) http.Handler {
+	if everyone {
+		return next
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if a, err := netip.ParseAddrPort(r.RemoteAddr); r.TLS == nil && (err != nil || !isLocal(a.Addr().Unmap())) {
 			http.Error(w, "Without HTTPS, the dashboard only answers devices in the home network or Tailscale.\n"+
-				"Use Tailscale, or set up a domain in galirl.toml.", http.StatusForbidden)
+				"Use Tailscale, or set up a domain in the settings.\n"+
+				"To allow it anyway, set public_http = true in galirl.toml and restart galirl.", http.StatusForbidden)
 			return
 		}
 		next.ServeHTTP(w, r)

@@ -50,7 +50,7 @@ again to update. To remove it, run it with `| sudo sh -s uninstall`.
 Open `http://<server address>:18088` on your phone or PC.
 
 Without HTTPS the dashboard only answers devices in your home network or in
-Tailscale. Use one of the options below to reach it from anywhere.
+Tailscale. Use one of the options in section 3 to reach it from anywhere.
 
 ### Try it without a server
 
@@ -129,6 +129,16 @@ Enter the address it shows as **Dashboard address** in the settings.
 Enter it as **Own domain with HTTPS** in the settings and forward TCP 443. With
 Docker, also add `-p 443:443` to the `docker run` command. The server gets its certificate from Let's Encrypt.
 By setting a domain you accept their terms of service.
+
+### Dashboard on a public IP without HTTPS
+
+Not recommended: your password and keys then cross the internet unencrypted. If you
+want it anyway, turn on **Allow access from the internet without HTTPS** in the
+settings. If you cannot reach the dashboard yet, for example on a VPS:
+
+- **New Docker install:** add `-e GALIRL_PUBLIC_HTTP=1` before the image name.
+- **New install with the installer:** end the command with `| sudo GALIRL_PUBLIC_HTTP=1 sh`.
+- **Already installed:** set `public_http = true` in `galirl.toml` and restart.
 
 ### No public port (CGNAT, DS-Lite)
 
